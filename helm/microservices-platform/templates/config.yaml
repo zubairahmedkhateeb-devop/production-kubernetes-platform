@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "microservices-platform.labels" . | nindent 4 }}
+data:
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  NODE_ENV: {{ .Values.config.nodeEnv | quote }}
+  USER_SERVICE_URL: "http://{{ .Values.services.user.name }}:{{ .Values.services.user.port }}"
+  PRODUCT_SERVICE_URL: "http://{{ .Values.services.product.name }}:{{ .Values.services.product.port }}"
+  ORDER_SERVICE_URL: "http://{{ .Values.services.order.name }}:{{ .Values.services.order.port }}"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: platform-secrets
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "microservices-platform.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  JWT_SECRET: {{ .Values.secrets.jwtSecret | quote }}
+  API_KEY: {{ .Values.secrets.apiKey | quote }}
+  GRAFANA_ADMIN_PASSWORD: {{ .Values.secrets.grafanaAdminPassword | quote }}

@@ -1,0 +1,91 @@
+{
+  "title": "Microservices Platform Overview",
+  "uid": "platform-overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Requests/sec by Service",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(user_service_http_requests_total[1m]))",
+          "legendFormat": "user-service"
+        },
+        {
+          "expr": "sum(rate(product_service_http_requests_total[1m]))",
+          "legendFormat": "product-service"
+        },
+        {
+          "expr": "sum(rate(order_service_http_requests_total[1m]))",
+          "legendFormat": "order-service"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "P95 Latency (seconds) by Service",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(user_service_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "user-service p95"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(product_service_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "product-service p95"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(order_service_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "order-service p95"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "5xx Error Rate by Service",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(user_service_http_requests_total{status_code=~\"5..\"}[5m]))",
+          "legendFormat": "user-service errors"
+        },
+        {
+          "expr": "sum(rate(product_service_http_requests_total{status_code=~\"5..\"}[5m]))",
+          "legendFormat": "product-service errors"
+        },
+        {
+          "expr": "sum(rate(order_service_http_requests_total{status_code=~\"5..\"}[5m]))",
+          "legendFormat": "order-service errors"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Process Memory Usage (bytes)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "user_service_process_resident_memory_bytes",
+          "legendFormat": "user-service"
+        },
+        {
+          "expr": "product_service_process_resident_memory_bytes",
+          "legendFormat": "product-service"
+        },
+        {
+          "expr": "order_service_process_resident_memory_bytes",
+          "legendFormat": "order-service"
+        }
+      ]
+    }
+  ]
+}

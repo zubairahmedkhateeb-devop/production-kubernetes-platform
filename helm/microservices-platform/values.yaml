@@ -1,0 +1,94 @@
+namespace: microservices-platform
+
+image:
+  registry: microservices-platform
+  pullPolicy: IfNotPresent
+  tag: latest
+
+config:
+  logLevel: info
+  nodeEnv: production
+
+secrets:
+  jwtSecret: "demo-jwt-secret-change-me-in-production"
+  apiKey: "demo-internal-api-key-change-me"
+  grafanaAdminPassword: "admin"
+
+services:
+  user:
+    name: user-service
+    port: 3001
+    replicas: 2
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }
+      limits: { cpu: 300m, memory: 256Mi }
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 6
+      targetCPUUtilization: 70
+      targetMemoryUtilization: 80
+    persistence:
+      enabled: true
+      size: 1Gi
+      storageClassName: manual
+
+  product:
+    name: product-service
+    port: 3002
+    replicas: 2
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }
+      limits: { cpu: 300m, memory: 256Mi }
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 8
+      targetCPUUtilization: 70
+      targetMemoryUtilization: 80
+    persistence:
+      enabled: true
+      size: 1Gi
+      storageClassName: manual
+
+  order:
+    name: order-service
+    port: 3003
+    replicas: 2
+    resources:
+      requests: { cpu: 150m, memory: 128Mi }
+      limits: { cpu: 400m, memory: 256Mi }
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 6
+      targetCPUUtilization: 70
+      targetMemoryUtilization: 80
+    persistence:
+      enabled: true
+      size: 1Gi
+      storageClassName: manual
+
+ingress:
+  enabled: true
+  className: nginx
+  host: platform.local
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+
+monitoring:
+  prometheus:
+    enabled: true
+    image: prom/prometheus:v2.53.0
+    port: 9090
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+  grafana:
+    enabled: true
+    image: grafana/grafana:11.1.0
+    port: 3000
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }
+      limits: { cpu: 300m, memory: 256Mi }

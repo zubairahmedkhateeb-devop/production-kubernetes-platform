@@ -1,0 +1,51 @@
+# These use hostPath so the whole platform runs 100% free on a local
+# Kubernetes cluster (Docker Desktop, Minikube, or Kind) with zero
+# cloud storage classes required. In a real cloud environment, these
+# would be dynamically provisioned via a StorageClass (EBS, Azure Disk, etc.)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: user-service-logs-pv
+  labels:
+    app: user-service
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /mnt/data/user-service-logs
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: product-service-logs-pv
+  labels:
+    app: product-service
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /mnt/data/product-service-logs
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: order-service-logs-pv
+  labels:
+    app: order-service
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /mnt/data/order-service-logs
